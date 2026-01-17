@@ -12,6 +12,7 @@ import { MockInterview } from "../../../utils/Schema";
 import { useUser } from "@clerk/nextjs";
 import moment from "moment";
 import { useRouter } from "next/navigation";
+import { GoogleGenAI } from "@google/genai";
 
 function JobForm({ setOpenDialog }) {
   const router = useRouter();
@@ -39,17 +40,20 @@ function JobForm({ setOpenDialog }) {
       "```json {[    {      'question': '',      'answer': ''    }  ]}";
 
     //Gemini Ai Model
-    const genAI = new GoogleGenerativeAI(
-      NEXT_PUBLIC_GEMINI_API_KEY
-    );
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    // const genAI = new GoogleGenerativeAI(
+    //   process.env.NEXT_PUBLIC_GEMINI_API_KEY
+    // );
+    const ai = new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY });
+    // const model = ai.getGenerativeModel({ model: "gemini-3-flash-preview" });
 
-    const result = await model.generateContent({
+    const result = await ai.models.generateContent({
+      model: "gemini-3-flash-preview",
   contents: [{ role: "user", parts: [{ text: InputPrompt }] }],
 });
+    console.log(result.text)
 
     const MockJsonResp =
-      result.response.text().replace("```json", "").replace("```", "") || "{}";
+      result.text.replace("```json", "").replace("```", "") || "{}";
 
     setJsonResponse(MockJsonResp);
 

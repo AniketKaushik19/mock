@@ -11,6 +11,8 @@ import { db } from "../../../../../../utils/db";
 import { useUser } from "@clerk/nextjs";
 import moment from "moment";
 import { UserAnswer } from "../../../../../../utils/Schema";
+import { GoogleGenAI } from "@google/genai";
+
 
 function RecordAnswerSection({
   mockInterviewQuestion,
@@ -64,13 +66,19 @@ function RecordAnswerSection({
       "don't go for exact match of answer but for relevant answer";
 
     //Gemini Ai Model
-    const genAI = new GoogleGenerativeAI(
-     NEXT_PUBLIC_GEMINI_API_KEY
-    );
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-    const result = await model.generateContent(feedbackPrompt);
+    // const genAI = new GoogleGenerativeAI(
+    //  NEXT_PUBLIC_GEMINI_API_KEY
+    // );
+    const ai = new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY});
+    
+    // const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const result = await ai.models.generateContent(
+     { model:"gemini-3-flash-preview",
+       contents: [{ role: "user", parts: [{ text: feedbackPrompt }] }],
+     });
+      console.log(result.text)
     const MockJsonResp =
-      result.response.text().replace("```json", "").replace("```", "") || "{}";
+      result.text.replace("```json", "").replace("```", "") || "{}";
       const jsonFeedbackResp = JSON.parse(MockJsonResp);
     const resp = await db.insert(UserAnswer).values({
       mockIdRef: interviewDetails?.mockId,
